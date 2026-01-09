@@ -1,0 +1,61 @@
+<div class="page-container">
+  <header class="page-header">
+    <h1>Clients</h1>
+    <div class="header-actions">
+      <input 
+        type="search" 
+        placeholder="Search clients..." 
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        class="search-input"
+      />
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading clients...</p>
+    </div>
+  } @else {
+    <div class="clients-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Member Since</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (client of clients(); track client.clientId) {
+            <tr>
+              <td>
+                <div class="client-name">{{ getFullName(client) }}</div>
+                <div class="client-age">{{ getAge(client) }} years old</div>
+              </td>
+              <td>{{ client.email }}</td>
+              <td>{{ client.phone }}</td>
+              <td>
+                <span class="status-badge" [class]="'status-' + client.status.toLowerCase()">
+                  {{ client.status }}
+                </span>
+              </td>
+              <td>{{ formatDate(client.createdAt) }}</td>
+              <td>
+                <button class="btn-action">View</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-state">No clients found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

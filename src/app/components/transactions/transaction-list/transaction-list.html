@@ -1,0 +1,55 @@
+<div class="page-container">
+  <header class="page-header">
+    <h1>Transactions</h1>
+    <div class="header-actions">
+      <select (change)="onAccountChange($event)" class="account-filter">
+        <option value="all">All Accounts</option>
+        @for (account of accounts(); track account.accountId) {
+          <option [value]="account.accountId">
+            {{ account.accountType }} - •••• {{ account.accountNumber.slice(-4) }}
+          </option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading transactions...</p>
+    </div>
+  } @else {
+    <div class="transactions-container">
+      @for (transaction of transactions(); track transaction.transactionId) {
+        <div class="transaction-card" [class]="getTransactionType(transaction)">
+          <div class="transaction-icon">
+            {{ getCategoryIcon(transaction.category) }}
+          </div>
+          
+          <div class="transaction-details">
+            <div class="transaction-description">{{ transaction.description }}</div>
+            <div class="transaction-meta">
+              <span class="transaction-category">{{ transaction.category }}</span>
+              <span class="transaction-date">{{ formatDate(transaction.timestamp) }}</span>
+            </div>
+            <div class="transaction-reference">Ref: {{ transaction.referenceNumber }}</div>
+          </div>
+
+          <div class="transaction-amount" [class]="getTransactionType(transaction)">
+            {{ getTransactionSign(transaction) }}{{ formatCurrency(transaction.amount) }}
+          </div>
+
+          <div class="transaction-status">
+            <span class="status-badge" [class]="'status-' + transaction.status.toLowerCase()">
+              {{ transaction.status }}
+            </span>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <p>No transactions found</p>
+        </div>
+      }
+    </div>
+  }
+</div>

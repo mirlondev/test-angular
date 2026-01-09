@@ -1,0 +1,129 @@
+<div class="page-container">
+  <div class="transfer-card">
+    <div class="card-header">
+      <h1>💸 Transfer Money</h1>
+      <p>Send money between your accounts</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="transfer-form">
+      @if (errorMessage()) {
+        <div class="error-message">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (successMessage()) {
+        <div class="success-message">
+          ✓ {{ successMessage() }}
+        </div>
+      }
+
+      <!-- From Account -->
+      <div class="form-group">
+        <label for="fromAccount">From Account</label>
+        <select
+          id="fromAccount"
+          [value]="fromAccountId()"
+          (change)="onFromAccountChange($event)"
+          required
+        >
+          <option value="">Select source account</option>
+          @for (account of accounts(); track account.accountId) {
+            <option [value]="account.accountId">
+              {{ account.accountType }} - ••••{{
+ account.accountNumber.slice(-4) }} ({{ formatCurrency(account.balance) }})
+            </option>
+          }
+        </select>
+        @if (fromAccountId() && getSelectedFromAccount()) {
+          <div class="account-info">
+            Available: {{ formatCurrency(getSelectedFromAccount()!.balance + (getSelectedFromAccount()!.overdraftLimit || 0)) }}
+          </div>
+        }
+      </div>
+
+      <!-- To Account -->
+      <div class="form-group">
+        <label for="toAccount">To Account</label>
+        <select
+          id="toAccount"
+          [value]="toAccountId()"
+          (change)="onToAccountChange($event)"
+          required
+        >
+          <option value="">Select destination account</option>
+          @for (account of accounts(); track account.accountId) {
+            @if (account.accountId !== fromAccountId()) {
+              <option [value]="account.accountId">
+                {{ account.accountType }} - ••••{{ account.accountNumber.slice(-4) }} ({{ formatCurrency(account.balance) }})
+              </option>
+            }
+          }
+        </select>
+      </div>
+
+      <!-- Amount -->
+      <div class="form-group">
+        <label for="amount">Amount</label>
+        <div class="amount-input-wrapper">
+          <span class="currency-symbol">$</span>
+          <input
+            type="number"
+            id="amount"
+            [value]="amount()"
+            (input)="onAmountChange($event)"
+            placeholder="0.00"
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description">Description (Optional)</label>
+        <input
+          type="text"
+          id="description"
+          [value]="description()"
+          (input)="onDescriptionChange($event)"
+          placeholder="What's this transfer for?"
+        />
+      </div>
+
+      <!-- Summary -->
+      @if (fromAccountId() && toAccountId() && amount() > 0) {
+        <div class="transfer-summary">
+          <h3>Transfer Summary</h3>
+          <div class="summary-item">
+            <span>From:</span>
+            <span>{{ getSelectedFromAccount()?.accountType }}</span>
+          </div>
+          <div class="summary-item">
+            <span>To:</span>
+            <span>{{ getSelectedToAccount()?.accountType }}</span>
+          </div>
+          <div class="summary-item total">
+            <span>Amount:</span>
+            <span>{{ formatCurrency(amount()) }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <span>Processing...</span>
+          } @else {
+            <span>Transfer {{ amount() > 0 ? formatCurrency(amount()) : 'Money' }}</span>
+          }
+        </button>
+        <button type="button" class="btn-secondary" (click)="router.navigate(['/dashboard'])">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

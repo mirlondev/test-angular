@@ -1,0 +1,142 @@
+<div class="page-container">
+  @if (isLoading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading profile...</p>
+    </div>
+  } @else if (client()) {
+    <div class="profile-container">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          {{ client()!.firstName.charAt(0) }}{{ client()!.lastName.charAt(0) }}
+        </div>
+        <div class="profile-info">
+          <h1>{{ client()!.firstName }} {{ client()!.lastName }}</h1>
+          <p>Member since {{ formatDate(client()!.createdAt) }}</p>
+        </div>
+        <div class="profile-actions">
+          @if (!isEditing()) {
+            <button (click)="toggleEdit()" class="btn-edit">Edit Profile</button>
+          }
+        </div>
+      </div>
+
+      @if (successMessage()) {
+        <div class="success-message">
+          ✓ {{ successMessage() }}
+        </div>
+      }
+
+      <div class="profile-content">
+        <!-- Personal Information -->
+        <div class="info-section">
+          <h2>Personal Information</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Email</label>
+              @if (isEditing()) {
+                <input type="email" [(ngModel)]="client()!.email" />
+              } @else {
+                <p>{{ client()!.email }}</p>
+              }
+            </div>
+            <div class="info-item">
+              <label>Phone</label>
+              @if (isEditing()) {
+                <input type="tel" [(ngModel)]="client()!.phone" />
+              } @else {
+                <p>{{ client()!.phone }}</p>
+              }
+            </div>
+            <div class="info-item">
+              <label>Date of Birth</label>
+              <p>{{ formatDate(client()!.dateOfBirth) }} ({{ getAge() }} years old)</p>
+            </div>
+            <div class="info-item">
+              <label>Status</label>
+              <p>
+                <span class="status-badge" [class]="'status-' + client()!.status.toLowerCase()">
+                  {{ client()!.status }}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="info-section">
+          <h2>Address</h2>
+          <div class="info-grid">
+            <div class="info-item full-width">
+              <label>Street</label>
+              @if (isEditing()) {
+                <input type="text" [(ngModel)]="client()!.address.street" />
+              } @else {
+                <p>{{ client()!.address.street }}</p>
+              }
+            </div>
+            <div class="info-item">
+              <label>City</label>
+              @if (isEditing()) {
+                <input type="text" [(ngModel)]="client()!.address.city" />
+              } @else {
+                <p>{{ client()!.address.city }}</p>
+              }
+            </div>
+            <div class="info-item">
+              <label>State</label>
+              @if (isEditing()) {
+                <input type="text" [(ngModel)]="client()!.address.state" />
+              } @else {
+                <p>{{ client()!.address.state }}</p>
+              }
+            </div>
+            <div class="info-item">
+              <label>ZIP Code</label>
+              @if (isEditing()) {
+                <input type="text" [(ngModel)]="client()!.address.zipCode" />
+              } @else {
+                <p>{{ client()!.address.zipCode }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Employment -->
+        @if (client()!.employmentInfo) {
+          <div class="info-section">
+            <h2>Employment Information</h2>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Employer</label>
+                <p>{{ client()!.employmentInfo!.employer }}</p>
+              </div>
+              <div class="info-item">
+                <label>Job Title</label>
+                <p>{{ client()!.employmentInfo!.jobTitle }}</p>
+              </div>
+              <div class="info-item">
+                <label>Annual Income</label>
+                <p>${{ client()!.employmentInfo!.annualIncome.toLocaleString() }}</p>
+              </div>
+              <div class="info-item">
+                <label>Years Employed</label>
+                <p>{{ client()!.employmentInfo!.yearsEmployed }} years</p>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Actions -->
+        <div class="profile-footer">
+          @if (isEditing()) {
+            <button (click)="saveProfile()" class="btn-save">Save Changes</button>
+            <button (click)="toggleEdit()" class="btn-cancel">Cancel</button>
+          } @else {
+            <button (click)="logout()" class="btn-logout">Logout</button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,29 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <a routerLink="/dashboard" class="brand-link">
+        🏦 Bank Management
+      </a>
+    </div>
+
+    @if (isAuthenticated()) {
+      <div class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a>
+        <a routerLink="/accounts" routerLinkActive="active" class="nav-link">Accounts</a>
+        <a routerLink="/transactions" routerLinkActive="active" class="nav-link">Transactions</a>
+        <a routerLink="/transfer" routerLinkActive="active" class="nav-link">💸 Transfer</a>
+        <a routerLink="/notifications" routerLinkActive="active" class="nav-link notification-link">
+          🔔 Notifications
+          @if (unreadCount() > 0) {
+            <span class="badge">{{ unreadCount() }}</span>
+          }
+        </a>
+        <a routerLink="/profile" routerLinkActive="active" class="nav-link">👤 Profile</a>
+      </div>
+
+      <div class="nav-actions">
+        <button (click)="logout()" class="btn-logout">Logout</button>
+      </div>
+    }
+  </div>
+</nav>

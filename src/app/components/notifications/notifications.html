@@ -1,0 +1,70 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>🔔 Notifications</h1>
+    <div class="header-actions">
+      <button 
+        (click)="setFilter('all')" 
+        class="filter-btn" 
+        [class.active]="filter() === 'all'">
+        All
+      </button>
+      <button 
+        (click)="setFilter('unread')" 
+        class="filter-btn" 
+        [class.active]="filter() === 'unread'">
+        Unread
+      </button>
+      @if (notifications().some(n => !n.isRead)) {
+        <button (click)="markAllAsRead()" class="mark-all-btn">
+          Mark All Read
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading notifications...</p>
+    </div>
+  } @else {
+    <div class="notifications-container">
+      @for (notification of notifications(); track notification.notificationId) {
+        <div class="notification-card" [class.unread]="!notification.isRead">
+          <div class="notification-icon">
+            {{ getIcon(notification.type) }}
+          </div>
+
+          <div class="notification-content">
+            <div class="notification-header">
+              <h3>{{ notification.title }}</h3>
+              <span class="notification-time">{{ formatDate(notification.timestamp) }}</span>
+            </div>
+            <p class="notification-message">{{ notification.message }}</p>
+          </div>
+
+          <div class="notification-actions">
+            @if (!notification.isRead) {
+              <button 
+                (click)="markAsRead(notification.notificationId)" 
+                class="action-btn read-btn"
+                title="Mark as read">
+                ✓
+              </button>
+            }
+            <button 
+              (click)="deleteNotification(notification.notificationId)" 
+              class="action-btn delete-btn"
+              title="Delete">
+              ✕
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <p>No notifications to display</p>
+        </div>
+      }
+    </div>
+  }
+</div>

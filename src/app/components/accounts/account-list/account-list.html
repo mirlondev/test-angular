@@ -1,0 +1,60 @@
+<div class="page-container">
+  <header class="page-header">
+    <div>
+      <h1>My Accounts</h1>
+      <p class="total-balance">Total Balance: {{ formatCurrency(totalBalance()) }}</p>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading accounts...</p>
+    </div>
+  } @else {
+    <div class="accounts-grid">
+      @for (account of accounts(); track account.accountId) {
+        <div class="account-card">
+          <div class="account-header">
+            <div class="account-icon">{{ getAccountTypeIcon(account.accountType) }}</div>
+            <span class="status-badge" [class]="'status-' + account.status.toLowerCase()">
+              {{ account.status }}
+            </span>
+          </div>
+          
+          <h2 class="account-type">{{ account.accountType }}</h2>
+          <p class="account-number">•••• {{ account.accountNumber.slice(-4) }}</p>
+          
+          <div class="account-balance">{{ formatCurrency(account.balance) }}</div>
+          
+          <div class="account-details">
+            <div class="detail-item">
+              <span class="detail-label">Interest Rate</span>
+              <span class="detail-value">{{ (account.interestRate * 100).toFixed(2) }}%</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Opened</span>
+              <span class="detail-value">{{ formatDate(account.openedDate) }}</span>
+            </div>
+            @if (account.dailyLimit) {
+              <div class="detail-item">
+                <span class="detail-label">Daily Limit</span>
+                <span class="detail-value">{{ formatCurrency(account.dailyLimit) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="account-actions">
+            <button class="btn-primary">View Details</button>
+            <button class="btn-secondary">Transfer</button>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <p>No accounts found. Create your first account to get started!</p>
+          <button class="btn-create">Create Account</button>
+        </div>
+      }
+    </div>
+  }
+</div>
